@@ -1,0 +1,11 @@
+{
+  "name": "to-do",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gerenciador pessoal de listas e tarefas.",
+  "scripts": {
+    "lint": "node --check tests/harness.test.js",
+    "test": "node --test",
+    "validate": "npm run lint && npm test"
+  }
+}
