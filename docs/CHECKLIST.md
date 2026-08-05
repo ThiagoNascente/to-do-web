@@ -1,6 +1,6 @@
 # Checklist de desenvolvimento
 
-Este arquivo registra o estado do trabalho. Os identificadores apontam para as definições de produto em `REQUIREMENTS.md`.
+Este arquivo registra o estado do trabalho. Os identificadores apontam para as definições de produto em `REQUIREMENTS.md`, localizado no mesmo diretório.
 
 ## Harness do projeto
 
@@ -15,7 +15,7 @@ Este arquivo registra o estado do trabalho. Os identificadores apontam para as d
 - [ ] Configurar o SQLite, o esquema inicial e as migrações.
 - [ ] Configurar HTML, CSS, JavaScript e Bootstrap para a interface responsiva.
 - [ ] Configurar ESLint e Prettier para o código da aplicação.
-- [ ] Criar `README.md` e `.env.example` com as instruções necessárias.
+- [ ] Criar `../README.md` e `../.env.example` com as instruções necessárias.
 
 ## Listas
 

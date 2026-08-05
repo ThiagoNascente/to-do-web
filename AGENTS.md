@@ -1,35 +1,35 @@
 # Guia operacional para agentes
 
-Este arquivo se aplica a todo o repositório. Ele define **como trabalhar**; decisões sobre **o que o produto deve fazer** pertencem exclusivamente ao `REQUIREMENTS.md`.
+Este arquivo se aplica a todo o repositório. Ele define **como trabalhar**; decisões sobre **o que o produto deve fazer** pertencem exclusivamente ao `docs/REQUIREMENTS.md`.
 
 ## Fontes de verdade
 
 Cada arquivo tem uma única responsabilidade:
 
-- `REQUIREMENTS.md`: definição do produto, escopo, regras de negócio e critérios de aceitação.
-- `CHECKLIST.md`: estado das tarefas de desenvolvimento.
+- `docs/REQUIREMENTS.md`: definição do produto, escopo, regras de negócio e critérios de aceitação.
+- `docs/CHECKLIST.md`: estado das tarefas de desenvolvimento.
 - `package.json`: comandos executáveis suportados pelo projeto.
 - `tests/`: validação objetiva do comportamento e da integridade do harness.
 - `README.md`: instruções para pessoas instalarem e utilizarem o projeto, quando existir.
-- `Concepts/`: referências visuais somente para consulta.
+- `docs/concepts/`: referências visuais somente para consulta.
 
-Em caso de divergência, use o arquivo responsável pelo assunto. Não replique requisitos de produto neste guia nem instruções operacionais no `REQUIREMENTS.md`.
+Em caso de divergência, use o arquivo responsável pelo assunto. Não replique requisitos de produto neste guia nem instruções operacionais no `docs/REQUIREMENTS.md`.
 
 ## Ordem de leitura
 
 Antes de alterar o projeto:
 
 1. Leia este `AGENTS.md`.
-2. Leia o `REQUIREMENTS.md`.
-3. Consulte o `CHECKLIST.md`.
+2. Leia o `docs/REQUIREMENTS.md`.
+3. Consulte o `docs/CHECKLIST.md`.
 4. Leia o `README.md`, se existir.
 5. Inspecione o `package.json`, os testes e os arquivos relacionados à tarefa.
-6. Quando a tarefa envolver interface ou experiência do usuário, consulte as referências aplicáveis em `Concepts/`.
+6. Quando a tarefa envolver interface ou experiência do usuário, consulte as referências aplicáveis em `docs/concepts/`.
 
 ## Escolha e execução de tarefas
 
 - Quando o responsável indicar uma tarefa, ela tem prioridade sobre a ordem do checklist.
-- Quando não houver tarefa explícita, selecione o primeiro item pendente e desbloqueado do `CHECKLIST.md`.
+- Quando não houver tarefa explícita, selecione o primeiro item pendente e desbloqueado do `docs/CHECKLIST.md`.
 - Antes de implementar, identifique os requisitos `RF-*` e as regras `RN-*` relacionados.
 - Se uma decisão de produto não estiver definida, registre a dúvida e não transforme uma preferência em requisito.
 - Faça apenas as mudanças necessárias para concluir a tarefa atual.
@@ -46,11 +46,11 @@ Antes de alterar o projeto:
 - Mudanças de escopo ou de requisitos exigem solicitação explícita do responsável pelo projeto.
 - Ao corrigir um defeito, adicione ou ajuste um teste que reproduza o problema quando isso for viável.
 
-## Proteção de `Concepts/`
+## Proteção de `docs/concepts/`
 
-O conteúdo de `Concepts/` é somente para consulta. Sem solicitação explícita do responsável, não crie, edite, renomeie, mova ou exclua itens nesse diretório.
+O conteúdo de `docs/concepts/` é somente para consulta. Sem solicitação explícita do responsável, não crie, edite, renomeie, mova ou exclua itens nesse diretório.
 
-Não incorpore arquivos de `Concepts/` como ativos distribuídos pela aplicação sem autorização explícita. A ausência de uma referência visual não autoriza criar novos requisitos e não bloqueia tarefas já especificadas.
+Não incorpore arquivos de `docs/concepts/` como ativos distribuídos pela aplicação sem autorização explícita. A ausência de uma referência visual não autoriza criar novos requisitos e não bloqueia tarefas já especificadas.
 
 ## Testes e comandos
 

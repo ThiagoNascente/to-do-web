@@ -6,6 +6,8 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
+const requirementsPath = 'docs/REQUIREMENTS.md';
+const checklistPath = 'docs/CHECKLIST.md';
 
 function read(relativePath) {
   return fs.readFileSync(path.join(root, relativePath), 'utf8');
@@ -18,13 +20,23 @@ function identifiers(document, prefix) {
 }
 
 test('o harness contém todos os arquivos estruturais', () => {
-  for (const relativePath of ['REQUIREMENTS.md', 'AGENTS.md', 'CHECKLIST.md', 'package.json']) {
+  for (const relativePath of [requirementsPath, 'AGENTS.md', checklistPath, 'package.json']) {
     assert.ok(fs.statSync(path.join(root, relativePath)).isFile(), `${relativePath} deve existir`);
   }
 });
 
+test('os diretórios de documentação usam a capitalização padronizada', () => {
+  const rootEntries = fs.readdirSync(root);
+  const docsEntries = fs.readdirSync(path.join(root, 'docs'));
+
+  assert.ok(rootEntries.includes('docs'), 'o diretório docs deve usar letras minúsculas');
+  assert.ok(!rootEntries.includes('Docs'), 'o diretório Docs com capitalização antiga não deve existir');
+  assert.ok(docsEntries.includes('concepts'), 'o diretório docs/concepts deve usar letras minúsculas');
+  assert.ok(!docsEntries.includes('Concepts'), 'o diretório docs/Concepts com capitalização antiga não deve existir');
+});
+
 test('os documentos estão íntegros em UTF-8', () => {
-  for (const relativePath of ['REQUIREMENTS.md', 'AGENTS.md', 'CHECKLIST.md']) {
+  for (const relativePath of [requirementsPath, 'AGENTS.md', checklistPath]) {
     const document = read(relativePath);
     assert.ok(!document.includes('\uFFFD'), `${relativePath} contém caractere UTF-8 inválido`);
     assert.ok(!/[ÃÂ][\x80-\xBF]/u.test(document), `${relativePath} parece conter texto corrompido`);
@@ -32,7 +44,7 @@ test('os documentos estão íntegros em UTF-8', () => {
 });
 
 test('os requisitos possuem identificadores únicos e a sequência esperada', () => {
-  const requirements = read('REQUIREMENTS.md');
+  const requirements = read(requirementsPath);
   const functional = identifiers(requirements, 'RF');
   const business = identifiers(requirements, 'RN');
   const expectedFunctional = Array.from({ length: 10 }, (_, index) => `RF-${String(index + 1).padStart(3, '0')}`);
@@ -44,7 +56,7 @@ test('os requisitos possuem identificadores únicos e a sequência esperada', ()
 });
 
 test('o REQUIREMENTS.md não contém instruções operacionais de agentes', () => {
-  const requirements = read('REQUIREMENTS.md');
+  const requirements = read(requirementsPath);
 
   for (const forbidden of [
     '## 10. Arquivos do projeto',
@@ -59,8 +71,8 @@ test('o REQUIREMENTS.md não contém instruções operacionais de agentes', () =
 });
 
 test('o checklist mantém rastreabilidade de todos os requisitos e regras', () => {
-  const requirements = read('REQUIREMENTS.md');
-  const checklist = read('CHECKLIST.md');
+  const requirements = read(requirementsPath);
+  const checklist = read(checklistPath);
   const allIdentifiers = [...identifiers(requirements, 'RF'), ...identifiers(requirements, 'RN')];
 
   for (const identifier of allIdentifiers) {
@@ -77,7 +89,7 @@ test('o checklist mantém rastreabilidade de todos os requisitos e regras', () =
 test('o guia operacional referencia todas as fontes de verdade', () => {
   const agents = read('AGENTS.md');
 
-  for (const reference of ['REQUIREMENTS.md', 'CHECKLIST.md', 'package.json', 'tests/', 'Concepts/']) {
+  for (const reference of [requirementsPath, checklistPath, 'package.json', 'tests/', 'docs/concepts/']) {
     assert.ok(agents.includes(reference), `AGENTS.md deve referenciar ${reference}`);
   }
 

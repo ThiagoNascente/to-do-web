@@ -33,11 +33,13 @@ A aplicação deverá ser um projeto web simples e responsivo.
 
 ## 3. Requisitos funcionais
 
-### RF-001 — Gerenciar e pesquisar listas de tarefas
+### RF-001 — Gerenciar, pesquisar e arquivar listas de tarefas
 
-O usuário deverá poder criar, acessar, pesquisar e excluir listas nas quais serão registradas as tarefas.
+O usuário deverá poder criar, acessar, pesquisar, editar, arquivar, restaurar e excluir listas nas quais serão registradas as tarefas.
 
-Toda lista deverá possuir título e categoria. O título deverá ser único entre as listas. A pesquisa deverá localizar listas pelo título ou pela categoria.
+Toda lista deverá possuir título e categoria. O usuário poderá alterar esses dois campos depois da criação. O título deverá permanecer único entre todas as listas, inclusive as arquivadas. A pesquisa deverá localizar listas pelo título ou pela categoria tanto na visualização das listas ativas quanto na visualização das listas arquivadas.
+
+Ao arquivar uma lista, ela deverá sair da visualização das listas ativas e aparecer em uma área separada de listas arquivadas, sem que a lista ou suas tarefas sejam excluídas. Ao restaurá-la, ela deverá voltar à visualização das listas ativas com todas as suas tarefas preservadas.
 
 As tarefas da lista selecionada deverão ser apresentadas em formato de tabela na interface. Uma lista é um agrupamento lógico de tarefas e não exige a criação de uma tabela física separada no banco de dados.
 
@@ -138,9 +140,9 @@ Os dados deverão ser validados antes de serem armazenados. A validação não d
 
 O Bootstrap poderá ser utilizado para componentes, organização dos elementos e responsividade. O CSS será responsável pelos ajustes visuais próprios do projeto.
 
-### Referências visuais (`Concepts/`)
+### Referências visuais (`concepts/`)
 
-O diretório `Concepts/` poderá conter desenhos, rascunhos e capturas de tela usados como referência para o design da interface.
+O diretório `concepts/`, localizado ao lado deste documento, poderá conter desenhos, rascunhos e capturas de tela usados como referência para o design da interface.
 
 As referências aplicáveis deverão orientar aparência, composição, hierarquia visual e possíveis interações. Elas não substituem os requisitos funcionais, as regras de negócio, a usabilidade ou a acessibilidade definidas neste documento.
 
@@ -245,7 +247,7 @@ Operações com o banco de dados deverão evitar registros incompletos ou incons
 
 A primeira versão será considerada funcional quando permitir:
 
-- Criar, acessar, pesquisar e excluir listas de tarefas.
+- Criar, acessar, pesquisar, editar, arquivar, restaurar e excluir listas de tarefas.
 - Criar, editar e excluir tarefas.
 - Concluir e reabrir tarefas.
 - Definir prioridade e prazo.
