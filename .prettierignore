@@ -1,0 +1,4 @@
+docs/concepts/
+public/*.html
+public/css/
+tests/harness.test.js

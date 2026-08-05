@@ -1,21 +1,23 @@
 (function () {
-  let selectedListId = null;
-  let sortField = 'priority';
-  let sortDir = 'desc';
+  'use strict';
 
-  const listsContainer = document.getElementById('listsContainer');
-  const archivedContainer = document.getElementById('archivedContainer');
-  const archivedSection = document.getElementById('archivedSection');
-  const emptyState = document.getElementById('emptyState');
-  const emptySearch = document.getElementById('emptySearch');
-  const searchInput = document.getElementById('searchList');
-  const contextMenu = document.getElementById('contextMenu');
-  const toastContainer = document.getElementById('toastContainer');
+  var selectedListId = null;
+  var listsCache = [];
+  var busy = false;
+
+  var listsContainer = document.getElementById('listsContainer');
+  var archivedContainer = document.getElementById('archivedContainer');
+  var archivedSection = document.getElementById('archivedSection');
+  var emptyState = document.getElementById('emptyState');
+  var emptySearch = document.getElementById('emptySearch');
+  var searchInput = document.getElementById('searchList');
+  var contextMenu = document.getElementById('contextMenu');
+  var toastContainer = document.getElementById('toastContainer');
 
   function showToast(message, type) {
-    const toast = document.createElement('div');
+    var toast = document.createElement('div');
     toast.className = 'toast-message ' + type;
-    const icon = type === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle';
+    var icon = type === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle';
     toast.innerHTML = '<i class="bi ' + icon + '"></i> ' + message;
     toastContainer.appendChild(toast);
     setTimeout(function () {
@@ -23,16 +25,37 @@
     }, 3000);
   }
 
-  function renderLists() {
-    const term = searchInput.value.trim().toLowerCase();
-    const active = MockData.getActiveLists().filter(function (l) {
-      if (!term) return true;
-      return l.title.toLowerCase().includes(term) || l.category.toLowerCase().includes(term);
-    });
+  function setBusy(button, isBusy) {
+    button.disabled = isBusy;
+  }
 
-    const archived = MockData.getArchivedLists().filter(function (l) {
+  function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+  }
+
+  async function renderLists() {
+    var data;
+    try {
+      data = await Api.getLists();
+    } catch (error) {
+      showToast(error.message, 'error');
+      return;
+    }
+    listsCache = data.lists;
+
+    var term = searchInput.value.trim().toLowerCase();
+    var matches = function (list) {
       if (!term) return true;
-      return l.title.toLowerCase().includes(term) || l.category.toLowerCase().includes(term);
+      return list.title.toLowerCase().indexOf(term) !== -1 || list.category.toLowerCase().indexOf(term) !== -1;
+    };
+
+    var active = listsCache.filter(function (list) {
+      return !list.archived && matches(list);
+    });
+    var archived = listsCache.filter(function (list) {
+      return list.archived && matches(list);
     });
 
     listsContainer.innerHTML = '';
@@ -46,18 +69,28 @@
     }
 
     active.forEach(function (list) {
-      const taskCount = MockData.getOpenTasks(list.id).length;
-      const col = document.createElement('div');
+      var taskCount = list.openTasksCount;
+      var col = document.createElement('div');
       col.className = 'col-12 col-sm-6 col-lg-4';
       col.innerHTML =
-        '<div class="card card-clickable list-card" data-list-id="' + list.id + '">' +
-          '<div class="d-flex justify-content-between align-items-start">' +
-            '<div>' +
-              '<p class="list-title">' + escapeHtml(list.title) + '</p>' +
-              '<p class="list-category"><i class="bi bi-tag"></i> ' + escapeHtml(list.category) + '</p>' +
-            '</div>' +
-            '<span class="list-meta">' + taskCount + ' tarefa' + (taskCount !== 1 ? 's' : '') + '</span>' +
-          '</div>' +
+        '<div class="card card-clickable list-card" data-list-id="' +
+        list.id +
+        '">' +
+        '<div class="d-flex justify-content-between align-items-start">' +
+        '<div>' +
+        '<p class="list-title">' +
+        escapeHtml(list.title) +
+        '</p>' +
+        '<p class="list-category"><i class="bi bi-tag"></i> ' +
+        escapeHtml(list.category) +
+        '</p>' +
+        '</div>' +
+        '<span class="list-meta">' +
+        taskCount +
+        ' tarefa' +
+        (taskCount !== 1 ? 's' : '') +
+        '</span>' +
+        '</div>' +
         '</div>';
       col.querySelector('.card').addEventListener('click', function () {
         window.location.href = 'list.html?id=' + list.id;
@@ -73,17 +106,23 @@
     if (archived.length > 0) {
       archivedSection.classList.remove('d-none');
       archived.forEach(function (list) {
-        const col = document.createElement('div');
+        var col = document.createElement('div');
         col.className = 'col-12 col-sm-6 col-lg-4';
         col.innerHTML =
-          '<div class="card list-card" data-list-id="' + list.id + '" style="opacity: 0.7;">' +
-            '<div class="d-flex justify-content-between align-items-start">' +
-              '<div>' +
-                '<p class="list-title">' + escapeHtml(list.title) + '</p>' +
-                '<p class="list-category"><i class="bi bi-tag"></i> ' + escapeHtml(list.category) + '</p>' +
-              '</div>' +
-              '<span class="list-meta"><i class="bi bi-archive"></i></span>' +
-            '</div>' +
+          '<div class="card list-card" data-list-id="' +
+          list.id +
+          '" style="opacity: 0.7;">' +
+          '<div class="d-flex justify-content-between align-items-start">' +
+          '<div>' +
+          '<p class="list-title">' +
+          escapeHtml(list.title) +
+          '</p>' +
+          '<p class="list-category"><i class="bi bi-tag"></i> ' +
+          escapeHtml(list.category) +
+          '</p>' +
+          '</div>' +
+          '<span class="list-meta"><i class="bi bi-archive"></i></span>' +
+          '</div>' +
           '</div>';
         col.querySelector('.card').addEventListener('contextmenu', function (e) {
           e.preventDefault();
@@ -109,42 +148,40 @@
     contextMenu.classList.remove('show');
   }
 
-  function escapeHtml(text) {
-    var div = document.createElement('div');
-    div.appendChild(document.createTextNode(text));
-    return div.innerHTML;
+  function findCachedList(id) {
+    return listsCache.find(function (list) {
+      return String(list.id) === String(id);
+    });
   }
 
-  document.getElementById('btnSaveList').addEventListener('click', function () {
+  document.getElementById('btnSaveList').addEventListener('click', async function () {
+    if (busy) return;
     var title = document.getElementById('newListTitle').value.trim();
     var category = document.getElementById('newListCategory').value.trim();
     if (!title || !category) {
       showToast('Preencha título e categoria.', 'error');
       return;
     }
-    var exists = MockData.lists.find(function (l) { return l.title.toLowerCase() === title.toLowerCase(); });
-    if (exists) {
-      showToast('Já existe uma lista com esse título.', 'error');
-      return;
+    busy = true;
+    setBusy(this, true);
+    try {
+      await Api.createList({ title: title, category: category });
+      bootstrap.Modal.getInstance(document.getElementById('modalNewList')).hide();
+      document.getElementById('newListTitle').value = '';
+      document.getElementById('newListCategory').value = '';
+      showToast('Lista criada com sucesso.', 'success');
+      renderLists();
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      busy = false;
+      setBusy(this, false);
     }
-    var newId = String(Date.now());
-    MockData.lists.push({
-      id: newId,
-      title: title,
-      category: category,
-      archived: false,
-      createdAt: new Date().toISOString()
-    });
-    bootstrap.Modal.getInstance(document.getElementById('modalNewList')).hide();
-    document.getElementById('newListTitle').value = '';
-    document.getElementById('newListCategory').value = '';
-    showToast('Lista criada com sucesso.', 'success');
-    renderLists();
   });
 
   document.getElementById('ctxEdit').addEventListener('click', function () {
     hideContextMenu();
-    var list = MockData.getListById(selectedListId);
+    var list = findCachedList(selectedListId);
     if (!list) return;
     document.getElementById('editListId').value = list.id;
     document.getElementById('editListTitle').value = list.title;
@@ -152,25 +189,30 @@
     new bootstrap.Modal(document.getElementById('modalEditList')).show();
   });
 
-  document.getElementById('ctxArchive').addEventListener('click', function () {
+  document.getElementById('ctxArchive').addEventListener('click', async function () {
     hideContextMenu();
-    var list = MockData.getListById(selectedListId);
+    var list = findCachedList(selectedListId);
     if (!list) return;
-    list.archived = !list.archived;
-    showToast(list.archived ? 'Lista arquivada.' : 'Lista restaurada.', 'success');
-    renderLists();
+    try {
+      await Api.updateList(list.id, { archived: !list.archived });
+      showToast(list.archived ? 'Lista restaurada.' : 'Lista arquivada.', 'success');
+      renderLists();
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
   });
 
   document.getElementById('ctxDelete').addEventListener('click', function () {
     hideContextMenu();
-    var list = MockData.getListById(selectedListId);
+    var list = findCachedList(selectedListId);
     if (!list) return;
     document.getElementById('deleteListId').value = list.id;
     document.getElementById('deleteListName').textContent = list.title;
     new bootstrap.Modal(document.getElementById('modalDeleteList')).show();
   });
 
-  document.getElementById('btnUpdateList').addEventListener('click', function () {
+  document.getElementById('btnUpdateList').addEventListener('click', async function () {
+    if (busy) return;
     var id = document.getElementById('editListId').value;
     var title = document.getElementById('editListTitle').value.trim();
     var category = document.getElementById('editListCategory').value.trim();
@@ -178,23 +220,37 @@
       showToast('Preencha título e categoria.', 'error');
       return;
     }
-    var list = MockData.getListById(id);
-    if (list) {
-      list.title = title;
-      list.category = category;
+    busy = true;
+    setBusy(this, true);
+    try {
+      await Api.updateList(id, { title: title, category: category });
+      bootstrap.Modal.getInstance(document.getElementById('modalEditList')).hide();
+      showToast('Lista atualizada.', 'success');
+      renderLists();
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      busy = false;
+      setBusy(this, false);
     }
-    bootstrap.Modal.getInstance(document.getElementById('modalEditList')).hide();
-    showToast('Lista atualizada.', 'success');
-    renderLists();
   });
 
-  document.getElementById('btnConfirmDeleteList').addEventListener('click', function () {
+  document.getElementById('btnConfirmDeleteList').addEventListener('click', async function () {
+    if (busy) return;
     var id = document.getElementById('deleteListId').value;
-    MockData.lists = MockData.lists.filter(function (l) { return l.id !== id; });
-    MockData.tasks = MockData.tasks.filter(function (t) { return t.listId !== id; });
-    bootstrap.Modal.getInstance(document.getElementById('modalDeleteList')).hide();
-    showToast('Lista excluída.', 'success');
-    renderLists();
+    busy = true;
+    setBusy(this, true);
+    try {
+      await Api.deleteList(id);
+      bootstrap.Modal.getInstance(document.getElementById('modalDeleteList')).hide();
+      showToast('Lista excluída.', 'success');
+      renderLists();
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      busy = false;
+      setBusy(this, false);
+    }
   });
 
   searchInput.addEventListener('input', renderLists);
